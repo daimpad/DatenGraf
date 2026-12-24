@@ -596,8 +596,8 @@ function runAnalysis(data) {
     findings.push({
       type: 'gatekeeper', severity: 'high', icon: 'fa-code-branch',
       title: `Flaschenhals: ${name}`,
-      text: `Liegt auf den meisten Verbindungspfaden – Ausfall oder Überlastung blockiert das gesamte Netzwerk.`,
-      explain: 'Ein Gatekeeper hat eine hohe Betweenness Centrality: Er liegt auf den meisten kürzesten Pfaden zwischen anderen Knoten. Er ist kein offensichtlicher Hub, aber ein versteckter Engpass – Ausfälle blockieren viele indirekte Kommunikationswege, die auf den ersten Blick unabhängig wirken.',
+      text: `Liegt auf vielen kürzesten Wegen zwischen anderen Stellen – fällt sie aus, stockt, was von ihr abhängt.`,
+      explain: 'Ein Gatekeeper hat eine hohe Betweenness Centrality: Er liegt auf auffällig vielen kürzesten Pfaden zwischen anderen Knoten (gemeldet ab mehr als dem Dreifachen des Durchschnitts). Er ist kein offensichtlicher Hub, aber ein möglicher Engpass – fällt er aus, müssen viele indirekte Kommunikationswege, die auf den ersten Blick unabhängig wirken, auf Umwege ausweichen oder stocken.',
       recommendation: 'Prüfe ob der Gatekeeper Zuständigkeiten abgeben kann. Direkte Verbindungen zwischen häufig kommunizierenden Knoten verringern die Betweenness.',
       nodes: gatekeepers.map(([n]) => n),
       rows: [],
@@ -769,20 +769,27 @@ function calcVollstaendigkeit(data) {
   if (!data.length) return { score: 0, gaps: [], categories: [] };
   const n = data.length;
   const dsgvo = data.filter(r => r.Schutzbedarf === 'DSGVO-relevant');
+  // `ok` zählt erfüllte Zeilen innerhalb der Bezugsmenge `total`. Für die meisten
+  // Kategorien ist das der ganze Datensatz; beim Ansprechpartner sind es nur die
+  // DSGVO-relevanten Zeilen. Score und Prozentwert rechnen mit dem Anteil ok/total,
+  // `missing` nennt die tatsächliche Zahl fehlender Einträge in dieser Bezugsmenge.
   const checks = [
-    { label: 'Schutzklasse',            weight: 25, ok: data.filter(r => r.Schutzbedarf).length },
-    { label: 'Datentyp',               weight: 20, ok: data.filter(r => r.Datentyp).length },
-    { label: 'Ansprechpartner (DSGVO)', weight: 25, ok: dsgvo.length === 0 ? n : (dsgvo.filter(r => r.Ansprechpartner).length / dsgvo.length) * n },
-    { label: 'Erfassungsart',           weight: 15, ok: data.filter(r => r.Erfassungsart).length },
-    { label: 'Organisation',           weight: 15, ok: data.filter(r => r.QuelleOrganisation).length },
+    { label: 'Schutzklasse',            weight: 25, ok: data.filter(r => r.Schutzbedarf).length,       total: n },
+    { label: 'Datentyp',               weight: 20, ok: data.filter(r => r.Datentyp).length,           total: n },
+    { label: 'Ansprechpartner (DSGVO)', weight: 25, ok: dsgvo.filter(r => r.Ansprechpartner).length,  total: dsgvo.length },
+    { label: 'Erfassungsart',           weight: 15, ok: data.filter(r => r.Erfassungsart).length,      total: n },
+    { label: 'Organisation',           weight: 15, ok: data.filter(r => r.QuelleOrganisation).length, total: n },
   ];
-  const score = Math.round(checks.reduce((s, c) => s + (c.ok / n) * c.weight, 0));
+  // Ohne DSGVO-Zeilen gibt es beim Ansprechpartner nichts zu erfüllen: volle Punktzahl.
+  const share = c => c.total === 0 ? 1 : c.ok / c.total;
+  const score = Math.round(checks.reduce((s, c) => s + share(c) * c.weight, 0));
   const categories = checks.map(c => ({
     label:   c.label,
     weight:  c.weight,
-    pct:     Math.round((c.ok / n) * 100),
-    missing: Math.round(n - c.ok),
-    contrib: Math.round((c.ok / n) * c.weight)
+    pct:     Math.round(share(c) * 100),
+    missing: c.total - c.ok,
+    total:   c.total,
+    contrib: Math.round(share(c) * c.weight)
   }));
   const gaps = categories.filter(c => c.missing > 0).sort((a, b) => b.missing - a.missing);
   return { score, gaps, categories };
@@ -906,7 +913,7 @@ function showAnalyseBriefing() {
       <span class="score-cat-label">${esc(c.label)}</span>
       <div class="score-cat-bar"><div class="score-cat-fill" style="width:${c.pct}%;background:${catColor}"></div></div>
       <span class="score-cat-pct" style="color:${catColor}">${c.pct} %</span>
-      ${c.missing > 0 ? `<span class="score-cat-missing">${c.missing} fehlend</span>` : '<span class="score-cat-ok"><i class="fas fa-check"></i></span>'}
+      ${c.missing > 0 ? `<span class="score-cat-missing">${c.missing} von ${c.total} fehlend</span>` : '<span class="score-cat-ok"><i class="fas fa-check"></i></span>'}
     </div>`;
   }).join('');
 
@@ -2503,7 +2510,7 @@ function buildReportHTML(networkImgUri) {
       <td>${e(c.label)}</td>
       <td style="width:120px;"><div style="background:#ede9f8;border-radius:4px;height:8px;"><div style="background:${c.pct >= 75 ? '#2e9e60' : c.pct >= 50 ? '#d4820a' : '#c0392b'};width:${c.pct}%;height:8px;border-radius:4px;"></div></div></td>
       <td class="num">${c.pct}%</td>
-      <td class="num" style="color:#7a7591;">${c.missing > 0 ? c.missing + ' fehlend' : '✓'}</td>
+      <td class="num" style="color:#7a7591;">${c.missing > 0 ? c.missing + ' von ' + c.total + ' fehlend' : '✓'}</td>
     </tr>`).join('');
 
   const nodes = new Set([...data.map(r => r.Quelle), ...data.map(r => r.Ziel)].filter(Boolean));

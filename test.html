@@ -424,6 +424,24 @@ function runAll(win) {
       assert(v.gaps.length > 0, 'Lücke muss in gaps auftauchen');
     });
 
+    test('Ansprechpartner: „fehlend“ zählt nur DSGVO-Zeilen, nicht hochgerechnet', () => {
+      // Proportionen wie im Beispiel Stadtverwaltung: 28 Zeilen, 8 DSGVO-relevant, 2 ohne Ansprechpartner.
+      // Bis v69 wurde der Anteil auf alle Zeilen hochgerechnet und ergab 7 fehlend.
+      const full = { Datentyp:'X', Erfassungsart:'Manuell', QuelleOrganisation:'Stadt' };
+      const data = [];
+      for (let i = 0; i < 20; i++) data.push(row({ ...full, Quelle:'A'+i, Ziel:'B', Schutzbedarf:'Intern' }));
+      for (let i = 0; i < 6; i++)  data.push(row({ ...full, Quelle:'D'+i, Ziel:'B', Schutzbedarf:'DSGVO-relevant', Ansprechpartner:'P' }));
+      for (let i = 0; i < 2; i++)  data.push(row({ ...full, Quelle:'E'+i, Ziel:'B', Schutzbedarf:'DSGVO-relevant' }));
+      const v = calcVollstaendigkeit(data);
+      const cat = v.categories.find(c => c.label.startsWith('Ansprechpartner'));
+      assertEq(cat.missing, 2, 'fehlend muss die DSGVO-Zeilen ohne Ansprechpartner zählen');
+      assertEq(cat.total, 8, 'Bezugsgröße sind die DSGVO-relevanten Zeilen');
+      assertEq(cat.pct, 75);
+      assertEq(v.score, 94, 'Score unverändert: 25·0,75 + 75 = 93,75 → 94');
+      const schutz = v.categories.find(c => c.label === 'Schutzklasse');
+      assertEq(schutz.total, 28, 'übrige Kategorien beziehen sich auf alle Zeilen');
+    });
+
     test('fehlende Schutzklasse kostet 25 Punkte', () => {
       const v = calcVollstaendigkeit([row({
         Quelle:'A', Ziel:'B', Datentyp:'X', Erfassungsart:'Manuell', QuelleOrganisation:'Stadt'

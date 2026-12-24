@@ -14,7 +14,7 @@ Dieses Dokument beschreibt Architektur, Konventionen und wichtige Implementierun
 - **Inhaltsseiten:** `theorie.html`, `faq.html`, `datenschutz.html` — eigenständige HTML-Seiten, die `css/styles.css` mitnutzen, aber **kein** `app.js` laden
 - **Beispieldaten:** `data/sample-*.csv`, `data/template.csv`
 - **Design-Referenz:** `docs/design-system.html` (interaktive Token-Übersicht, Quelle der Dark-Theme-Farben)
-- **Aktuelle Version:** `v69` (Script-Tag: `<script src="js/app.js?v=69">`)
+- **Aktuelle Version:** `v70` (Script-Tag: `<script src="js/app.js?v=70">`)
 
 ---
 
@@ -31,8 +31,8 @@ python3 -m http.server 8080
 
 **Cache-Busting:** Nach Änderungen an `app.js` die Versionsnummer im Script-Tag in `index.html` erhöhen — **und** die sichtbare Version im Footer (`.footer-version`) mitziehen:
 ```html
-<span class="footer-version">v69</span>
-<script src="js/app.js?v=69"></script>
+<span class="footer-version">v70</span>
+<script src="js/app.js?v=70"></script>
 ```
 
 **Fonts/Icons/Libs:** Alles lokal — Inter + Font Awesome 6.7.2 unter `assets/fonts/`, Cytoscape, cytoscape-svg und LZ-String unter `assets/vendor/`. Es wird kein Programmcode von fremden Servern geladen.
@@ -304,7 +304,9 @@ Wichtige Hilfsfunktionen:
 | Erfassungsart | 15 | `Erfassungsart` gesetzt |
 | Organisation | 15 | `QuelleOrganisation` gesetzt |
 
-`categories` enthält alle fünf Kategorien (`{ label, weight, ok, missing, pct }`), `gaps` nur die mit `missing > 0`, absteigend sortiert.
+`categories` enthält alle fünf Kategorien (`{ label, weight, pct, missing, total, contrib }`), `gaps` nur die mit `missing > 0`, absteigend sortiert.
+
+**Bezugsgröße je Kategorie.** `total` ist die Menge, auf die sich die Kategorie bezieht: für vier Kategorien der ganze Datensatz, beim Ansprechpartner nur die DSGVO-relevanten Zeilen. `missing` zählt fehlende Einträge innerhalb dieser Menge, `pct` und Score rechnen mit dem Anteil `ok/total`. Briefing und PDF-Bericht zeigen „2 von 8 fehlend“. Bis v69 wurde der Ansprechpartner-Anteil auf alle Zeilen hochgerechnet; im Beispiel Stadtverwaltung stand dort „7 fehlend“, während der Befund `dsgvo_no_owner` korrekt 2 nannte. Der Score war davon nicht betroffen.
 
 ---
 
@@ -486,7 +488,7 @@ Font Awesome CSS referenziert Webfonts relativ: `../webfonts/fa-*.woff2` → `as
 
 ## Bekannte Fallstricke
 
-- **GitHub Pages CDN-Cache:** Nach Änderungen an `app.js` unbedingt `?v=N` erhöhen (aktuell v69) — und `.footer-version` mitziehen
+- **GitHub Pages CDN-Cache:** Nach Änderungen an `app.js` unbedingt `?v=N` erhöhen (aktuell v70) — und `.footer-version` mitziehen
 - **`file://`-Protokoll:** `fetch()` schlägt fehl → Beispieldaten nicht ladbar, CSV-Paste funktioniert
 - **Fehlende Bibliothek:** Ohne Cytoscape/LZString bleiben Netzwerkkarte und Share-Link aus; alles andere muss weiterlaufen. Neue Aufrufe dieser Bibliotheken immer guarden. Keine neuen CDN-Abhängigkeiten einführen — Vendor-Dateien nach `assets/vendor/`
 - **Cytoscape-Styles sind kein CSS:** Themeabhängige Graph-Farben gehören in `buildCyStyle()`; `CY_STYLE` bleibt unmutiert (die Ableitung nutzt `map` + Spread)
@@ -571,3 +573,4 @@ Font Awesome CSS referenziert Webfonts relativ: `../webfonts/fa-*.woff2` → `as
 | v68 | Vollständiger Testdurchlauf (345 Prüfungen: Struktur/SEO/Links, Seiten in zwei Themes und drei Breiten, Anwendung E2E, Exporte, Unit-Tests, Kontrast). Ein Befund behoben: Überschriftensprünge von `h1` auf `h3` auf Startseite und Theorie-Seite |
 | v68 | Geführter Rundgang in 15 Schritten (`TOUR_STEPS`), ohne Bibliothek: Spotlight, Erklärkarte, Tastatursteuerung, Fokusfalle über `MODAL_BACKDROP_IDS`. Lädt bei leerem Datensatz das Beispiel Stadtverwaltung, ersetzt nie eigene Daten. Einladung beim ersten Besuch (`datengraf_tour_seen`, in der Datenschutzerklärung ergänzt). 9 neue Tests, u. a. dass jedes Tour-Ziel existiert |
 | v69 | Testrunde mit drei echten Fehlern: **PNG-Export-Button tat nichts** (Callback an `cy.png()`, den Cytoscape nicht kennt); **Layout-Animation** warf bei jedem Filterwechsel während der Animation einen Fehler und ließ Fenster-Listener zurück (`animate: 'end'` + Neueinpassen bei `layoutstop`); **Kontrast im Dark Theme**: Weiß auf Akzent an vier Stellen (3,49:1) und aktiver Navigationslink (4,35:1). Zwei Tests für die Export-Buttons (93 → 95) |
+| v70 | Vollständigkeits-Score: „fehlend“ beim Ansprechpartner zählt die DSGVO-Zeilen statt eines auf alle Zeilen hochgerechneten Anteils (Stadtverwaltung: 2 von 8 statt 7); neues Feld `total`, Anzeige „X von N fehlend“ in Briefing und PDF-Bericht, Score unverändert. FAQ nennt die tatsächlichen fünf Score-Kategorien mit Gewichten (Text und JSON-LD). Gatekeeper-Befund sachlich formuliert („auf vielen kürzesten Wegen“ statt „blockiert das gesamte Netzwerk“). Ein Test (95 → 96), der gegen den alten Code fehlschlägt |
