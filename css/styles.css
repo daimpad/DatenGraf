@@ -2264,13 +2264,13 @@ textarea.csv-textarea:focus {
 }
 .score-cat-missing {
   font-size: 10px;
-  color: var(--c-danger);
+  color: var(--ink-danger);
   white-space: nowrap;
   min-width: 60px;
 }
 .score-cat-ok {
   font-size: 10px;
-  color: var(--c-success);
+  color: var(--ink-success);
   min-width: 60px;
 }
 

@@ -76,7 +76,7 @@
         "name": "Was ist das Analyse-Briefing?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Das Analyse-Briefing (Tab „Analyse\") wertet den gesamten Datensatz automatisch aus und zeigt: Vollständigkeits-Score – wie gut die Pflichtfelder ausgefüllt sind (0–100 %) Hubs – Knoten mit sehr vielen Verbindungen (Flaschenhals-Risiko) Gatekeeper – Knoten, über die viele Pfade laufen Isolierte Bereiche – Teilgraphen ohne Verbindung zum Rest DSGVO-Lücken – fehlende Schutzbedarfs- oder Ansprechpartner-Angaben Snapshot-Vergleich – was sich seit dem letzten Snapshot verändert hat Mit einem optionalen Anthropic-API-Key (Einstellungen) wird zusätzlich ein KI-Narrativ generiert."
+          "text": "Das Analyse-Briefing (Tab „Analyse\") wertet den gesamten Datensatz automatisch aus und zeigt: Vollständigkeits-Score – wie vollständig die Datenflüsse beschrieben sind (0–100 %) Hubs – Knoten mit sehr vielen Verbindungen (Flaschenhals-Risiko) Gatekeeper – Knoten, über die viele Pfade laufen Isolierte Bereiche – Teilgraphen ohne Verbindung zum Rest DSGVO-Lücken – fehlende Schutzbedarfs- oder Ansprechpartner-Angaben Snapshot-Vergleich – was sich seit dem letzten Snapshot verändert hat Mit einem optionalen Anthropic-API-Key (Einstellungen) wird zusätzlich ein KI-Narrativ generiert."
         }
       },
       {
@@ -100,7 +100,7 @@
         "name": "Was bedeutet der Vollständigkeits-Score?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Der Score (0–100 %) misst, wie gut die Datensätze ausgefüllt sind. Er berücksichtigt fünf gewichtete Kategorien: Pflichtfelder (Quelle, Beziehung, Ziel) Organisationsangabe DSGVO-Klassifikation (Schutzbedarf) Beziehungstyp Ansprechpartner (DSGVO Art. 30) Im Analyse-Briefing wird aufgeschlüsselt, in welchen Kategorien Einträge fehlen."
+          "text": "Der Score (0–100 %) misst, wie vollständig die Datenflüsse beschrieben sind. Quelle, Beziehung und Ziel setzt er voraus; bewertet werden fünf weitere Angaben mit unterschiedlichem Gewicht: Schutzklasse (25 %) Ansprechpartner bei DSGVO-relevanten Flüssen (25 %, Art. 30 DSGVO) – gezählt werden nur diese Flüsse; gibt es keine, gilt die Kategorie als erfüllt Datentyp (20 %) Erfassungsart (15 %) Organisation der Quelle (15 %) Im Analyse-Briefing wird aufgeschlüsselt, wie viele Einträge je Kategorie fehlen."
         }
       },
       {
@@ -214,7 +214,7 @@
         <div class="faq-a">
           <p>Das <strong>Analyse-Briefing</strong> (Tab „Analyse") wertet den gesamten Datensatz automatisch aus und zeigt:</p>
           <ul>
-            <li><strong>Vollständigkeits-Score</strong> – wie gut die Pflichtfelder ausgefüllt sind (0–100 %)</li>
+            <li><strong>Vollständigkeits-Score</strong> – wie vollständig die Datenflüsse beschrieben sind (0–100 %)</li>
             <li><strong>Hubs</strong> – Knoten mit sehr vielen Verbindungen (Flaschenhals-Risiko)</li>
             <li><strong>Gatekeeper</strong> – Knoten, über die viele Pfade laufen</li>
             <li><strong>Isolierte Bereiche</strong> – Teilgraphen ohne Verbindung zum Rest</li>
@@ -249,15 +249,15 @@
       <details class="faq-item">
         <summary class="faq-q">Was bedeutet der Vollständigkeits-Score?</summary>
         <div class="faq-a">
-          <p>Der Score (0–100 %) misst, wie gut die Datensätze ausgefüllt sind. Er berücksichtigt fünf gewichtete Kategorien:</p>
+          <p>Der Score (0–100 %) misst, wie vollständig die Datenflüsse beschrieben sind. Quelle, Beziehung und Ziel setzt er voraus; bewertet werden fünf weitere Angaben mit unterschiedlichem Gewicht:</p>
           <ul>
-            <li>Pflichtfelder (Quelle, Beziehung, Ziel)</li>
-            <li>Organisationsangabe</li>
-            <li>DSGVO-Klassifikation (Schutzbedarf)</li>
-            <li>Beziehungstyp</li>
-            <li>Ansprechpartner (DSGVO Art. 30)</li>
+            <li>Schutzklasse (25 %)</li>
+            <li>Ansprechpartner bei DSGVO-relevanten Flüssen (25 %, Art. 30 DSGVO) – gezählt werden nur diese Flüsse; gibt es keine, gilt die Kategorie als erfüllt</li>
+            <li>Datentyp (20 %)</li>
+            <li>Erfassungsart (15 %)</li>
+            <li>Organisation der Quelle (15 %)</li>
           </ul>
-          <p>Im Analyse-Briefing wird aufgeschlüsselt, in welchen Kategorien Einträge fehlen.</p>
+          <p>Im Analyse-Briefing wird aufgeschlüsselt, wie viele Einträge je Kategorie fehlen.</p>
         </div>
       </details>
 
