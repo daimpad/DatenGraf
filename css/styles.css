@@ -2270,7 +2270,7 @@ textarea.csv-textarea:focus {
 }
 .score-cat-ok {
   font-size: 10px;
-  color: var(--c-success);
+  color: var(--ink-success);
   min-width: 60px;
 }
 
